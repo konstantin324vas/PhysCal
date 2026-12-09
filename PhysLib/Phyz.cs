@@ -7,8 +7,41 @@ namespace PhysLib
 {
     public static class Phys
     {
+        
+        private static readonly Dictionary<string, double> prefixes =
+			new Dictionary<string, double>
+		{
+			{"Q", 1e30},
+			{"R", 1e27},
+			{"Y", 1e24},
+			{"Z", 1e21},
+			{"E", 1e18},
+			{"P", 1e15},
+			{"T", 1e12},
+			{"G", 1e9},
+			{"M", 1e6},
+			{"k", 1e3},
+			{"h", 1e2},
+			{"da", 1e1},
+			{"d", 1e-1},
+			{"c", 1e-2},
+			{"m", 1e-3},
+			{"μ", 1e-6},
+			{"µ", 1e-6},
+			{"u", 1e-6},
+			{"n", 1e-9},
+			{"p", 1e-12},
+			{"f", 1e-15},
+			{"a", 1e-18},
+			{"z", 1e-21},
+			{"y", 1e-24},
+			{"r", 1e-27},
+			{"q", 1e-30}
+		};
+        
         // Словарь единиц. Ссылаемся на статические поля Quantity, чтобы размерность
         // в точности совпадала с той, которую ожидает ToString().
+        
         private static readonly Dictionary<string, (double coef, Dimension dimen, Kind ki)> unit = 
             new Dictionary<string, (double, Dimension, Kind)>
         {
@@ -59,7 +92,7 @@ namespace PhysLib
             {"s", (1, Quantity.Sec, Kind.None_kind)},
             
             // Свет и радиоактивность
-            {"Gz", (1, Quantity.naS, Kind.Gz)},
+            {"Hz", (1, Quantity.naS, Kind.Gz)},
             {"Bq", (1, Quantity.naS, Kind.Bq)},
             {"cd/m^2", (1, Quantity.CDnaM2, Kind.Cd_m2)},
             {"lx", (1, Quantity.CDnaM2, Kind.Lx)},
@@ -68,8 +101,8 @@ namespace PhysLib
             {"rad/s", (1, Quantity.naS, Kind.Rad_S)},
             
             // Геометрия и углы
-            {"m^3", (1, Quantity.M3, Kind.None_kind)},
-            {"m^2", (1, Quantity.M2, Kind.None_kind)},
+            //{"m^3", (1, Quantity.M3, Kind.None_kind)},
+            //{"m^2", (1, Quantity.M2, Kind.None_kind)},
             {"m", (1, Quantity.M, Kind.None_kind)},
             {"rad", (1, Quantity.NONEdim, Kind.Rad)},
             {"srad", (1, Quantity.NONEdim, Kind.Srad)},
@@ -87,23 +120,47 @@ namespace PhysLib
         }
         
         public static Quantity Sqrt(Quantity a)
-        {
-			if(a.dimension.L%2==0 && a.dimension.M%2==0 && a.dimension.T%2==0 && a.dimension.I%2==0 && a.dimension.K%2==0 && a.dimension.N%2==0 && a.dimension.J%2==0)
+		{
+			if (a.dimension.IsEven &&
+				a.val >=0)
 			{
-				if(a.koef==Math.PI) 
+				double val = a.val;
+				double koef = a.koef;
+
+				if (koef == Math.PI)
 				{
-					a.val*=a.koef;
-					a.koef=0;
+					val *= koef;
+					koef = 1;
 				}
-				return new Quantity(Math.Sqrt(a.val), Math.Sqrt(a.koef), a.dimension.L/2, a.dimension.M/2, a.dimension.T/2, a.dimension.I/2, a.dimension.K/2, a.dimension.N/2, a.dimension.J/2); 
-			} else
-			{
-				throw new ArgumentException("NE chetnye stepeny razmernostey");
+
+				return new Quantity(
+					Math.Sqrt(val),
+					Math.Sqrt(koef),
+					a.dimension.L / 2,
+					a.dimension.M / 2,
+					a.dimension.T / 2,
+					a.dimension.I / 2,
+					a.dimension.K / 2,
+					a.dimension.N / 2,
+					a.dimension.J / 2
+				);
 			}
-        }
+			else
+			{
+				throw new ArgumentException(
+					"Dimension exponents must be even!"
+				);
+			}
+		}
         
         public static Quantity Procent(Quantity a, Quantity b)
         {
+			
+			if (b.val == 0 || b.koef == 0)
+			{
+				throw new DivideByZeroException();
+			}
+			
 			if (a.dimension == b.dimension)
             {
                 if (a.kind == b.kind)
@@ -129,54 +186,54 @@ namespace PhysLib
             }
 		}
 
-        private static double GetPrefixMultiplier(string str, out string remaining)
-        {
-            remaining = str;
-            if (string.IsNullOrEmpty(str)) return 1.0;
+		private static bool TryReadUnit(
+			string str,
+			out string remaining,
+			out double coef,
+			out Dimension dimension,
+			out Kind kind)
+		{
+			remaining = str;
+			coef = 1;
+			dimension = null;
+			kind = Kind.None_kind;
 
-            // Двухбуквенные приставки
-            if (str.StartsWith("da") && str.Length > 2)
-            {
-                remaining = str.Substring(2);
-                return 1e1;
-            }
+			int bestLength = 0;
 
-            if (str.Length > 1)
-            {
-                char c = str[0];
-                double mult = 1.0;
-                switch (c)
-                {
-                    case 'Y': mult = 1e24; break;
-                    case 'Z': mult = 1e21; break;
-                    case 'E': mult = 1e18; break;
-                    case 'P': if (str[1] != 'a') mult = 1e15; break; // Pa
-                    case 'T': if (char.IsLetter(str[1])) mult = 1e12; break; // T (Tesla)
-                    case 'G': if (str[1] != 'z') mult = 1e9; break; // Gz
-                    case 'M': mult = 1e6; break;
-                    case 'k': if (str[1] != 'g') mult = 1e3; break; // kg
-                    case 'h': if (char.IsLetter(str[1])) mult = 1e2; break; // h (hour)
-                    case 'd': mult = 1e-1; break;
-                    case 'c': mult = 1e-2; break;
-                    case 'm': if (char.IsLetter(str[1])) mult = 1e-3; break; // m (meter)
-                    case 'μ': case 'u': mult = 1e-6; break;
-                    case 'n': mult = 1e-9; break;
-                    case 'p': mult = 1e-12; break;
-                    case 'f': mult = 1e-15; break;
-                    case 'a': mult = 1e-18; break;
-                    case 'z': mult = 1e-21; break;
-                    case 'y': mult = 1e-24; break;
-                }
+			foreach (var u in unit)
+			{
+				// Единица без приставки
+				if (str.StartsWith(u.Key, StringComparison.Ordinal)
+					&& u.Key.Length >= bestLength)
+				{
+					bestLength = u.Key.Length;
+					coef = u.Value.coef;
+					dimension = u.Value.dimen;
+					kind = u.Value.ki;
+				}
 
-                if (mult != 1.0)
-                {
-                    remaining = str.Substring(1);
-                    return mult;
-                }
-            }
+				// Единица с приставкой
+				foreach (var p in prefixes)
+				{
+					string fullName = p.Key + u.Key;
 
-            return 1.0;
-        }
+					if (str.StartsWith(fullName, StringComparison.Ordinal)
+						&& fullName.Length > bestLength)
+					{
+						bestLength = fullName.Length;
+						coef = p.Value * u.Value.coef;
+						dimension = u.Value.dimen;
+						kind = u.Value.ki;
+					}
+				}
+			}
+
+			if (bestLength == 0)
+				return false;
+			
+			remaining = str.Substring(bestLength);
+			return true;
+		}
 
         public static Quantity QuantityParse(string str)
         {
@@ -187,17 +244,33 @@ namespace PhysLib
             double coeff = 1.0;
 
             // 1. Число
-            Match match = Regex.Match(str, @"^\d+(\.\d+)?");
+            Match match = Regex.Match(str,
+				@"^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d+)?");
             if (match.Success)
             {
-                val = double.Parse(match.Value, CultureInfo.InvariantCulture);
+                val = double.Parse(
+					match.Value.Replace(',', '.'),
+					CultureInfo.InvariantCulture);
                 str = str.Remove(0, match.Length);
+                if (str == "%")
+			    {
+			        return new Quantity(val, 0.01);
+			    }
             }
             else if (str.StartsWith("π"))
-            {
-                val = Math.PI;
-                str = str.Remove(0, 1);
-            }
+			{
+				val = 1;
+			}
+			else if (str.StartsWith("-π"))
+			{
+				val = -1;
+				str = str.Remove(0, 1);
+			}
+			else if (str.StartsWith("+π"))
+			{
+				val = 1;
+				str = str.Remove(0, 1);
+			}
             else
             {
                 throw new ArgumentException("Parse error: number expected");
@@ -209,123 +282,293 @@ namespace PhysLib
                 coeff *= Math.PI;
                 str = str.Remove(0, 1);
                 if (str.StartsWith("/"))
-                {
-                    str = str.Remove(0, 1);
-                    match = Regex.Match(str, @"^\d+");
-                    if (match.Success)
-                    {
-                        val /= double.Parse(match.Value);
-                        str = str.Remove(0, match.Length);
-                    }
-                }
+				{
+					str = str.Remove(0, 1);
+		
+					match = Regex.Match(str, @"^\d+");
+		
+					if (!match.Success)
+						throw new ArgumentException(
+						"Number expected after π/");
+		
+					double divisor = double.Parse(
+					match.Value, CultureInfo.InvariantCulture);
+		
+					if (divisor == 0)
+						throw new DivideByZeroException();
+		
+					val /= divisor;
+					str = str.Remove(0, match.Length);
+				}
             }
-
             Quantity tmp = new Quantity(val, coeff);
             bool denominator = false;
-
-            // 3. Цикл парсинга единиц
+            var sortedUnits = new List<string>(unit.Keys);
+            sortedUnits.Sort((a, b) => b.Length.CompareTo(a.Length));
             while (str.Length > 0)
-            {
-                bool found = false;
-                var sortedUnits = new List<string>(unit.Keys);
-                sortedUnits.Sort((a, b) => b.Length.CompareTo(a.Length));
+			{
+				if (!TryReadUnit(
+					str,
+					out string remaining,
+					out double unitCoef,
+					out Dimension unitDim,
+					out Kind unitKind))
+				{
+					throw new ArgumentException(
+						$"Unknown unit: {str}");
+				}
 
-                // Сначала ищем точное совпадение (km, m^2, h и т.д.)
-                foreach (var key in sortedUnits)
-                {
-                    if (str.StartsWith(key))
-                    {
-                        str = str.Remove(0, key.Length);
-                        var info = unit[key];
-                        
-                        int pow = 1;
-                        if (str.StartsWith("^"))
-                        {
-                            str = str.Remove(0, 1);
-                            match = Regex.Match(str, @"^-?\d+");
-                            if (match.Success)
-                            {
-                                pow = int.Parse(match.Value);
-                                str = str.Remove(0, match.Length);
-                            }
-                            else throw new ArgumentException("Parse error: power expected");
-                        }
+				str = remaining;
 
-                        Dimension finalDim = info.dimen * pow;
-                        
-                        if (denominator)
-                            tmp = tmp / new Quantity(1, info.coef, finalDim, info.ki);
-                        else
-                            tmp = tmp * new Quantity(1, info.coef, finalDim, info.ki);
-                        
-                        found = true;
-                        break;
-                    }
-                }
+				int pow = 1;
 
-                // Если не нашли, пробуем приставку
-                if (!found)
-                {
-                    string tempStr = str;
-                    double prefixMult = GetPrefixMultiplier(tempStr, out string remainingStr);
-                    
-                    if (prefixMult != 1.0)
-                    {
-                        foreach (var key in sortedUnits)
-                        {
-                            if (remainingStr.StartsWith(key))
-                            {
-                                str = remainingStr.Remove(0, key.Length);
-                                var info = unit[key];
-                                
-                                int pow = 1;
-                                if (str.StartsWith("^"))
-                                {
-                                    str = str.Remove(0, 1);
-                                    match = Regex.Match(str, @"^-?\d+");
-                                    if (match.Success)
-                                    {
-                                        pow = int.Parse(match.Value);
-                                        str = str.Remove(0, match.Length);
-                                    }
-                                }
+				// Степень единицы измерения
+				if (str.StartsWith("^"))
+				{
+					str = str.Substring(1);
 
-                                Dimension finalDim = info.dimen * pow;
-                                double finalCoef = info.coef * prefixMult;
+					match = Regex.Match(str, @"^[+-]?\d+");
 
-                                if (denominator)
-                                    tmp = tmp / new Quantity(1, finalCoef, finalDim, info.ki);
-                                else
-                                    tmp = tmp * new Quantity(1, finalCoef, finalDim, info.ki);
-                                
-                                found = true;
-                                break;
-                            }
-                        }
-                    }
-                }
+				if (!match.Success)
+					throw new ArgumentException(
+						"Power expected");
 
-                if (!found) throw new ArgumentException($"Unknown unit: {str}");
+				pow = int.Parse(match.Value);
+				str = str.Substring(match.Length);
+				}
 
-                // 4. Оператор * или /
-                if (str.Length > 0)
-                {
-                    switch (str[0])
-                    {
-                        case '*':
-                            str = str.Remove(0, 1);
-                            break;
-                        case '/':
-                            str = str.Remove(0, 1);
-                            denominator = true;
-                            break;
-                        default:
-                            throw new ArgumentException($"Expected * or /, found: {str[0]}");
-                    }
-                }
-            }
+				Dimension finalDim = unitDim * pow;
+				double finalCoef = Math.Pow(unitCoef, pow);
 
-            return tmp;
+				if (pow != 1)
+				{
+				    if (finalDim == Quantity.NM ||
+				        finalDim == Quantity.JK ||
+				        finalDim == Quantity.naS ||
+				        finalDim == Quantity.CD ||
+				        finalDim == Quantity.CDnaM2)
+				    {
+				        unitKind = Kind.Unknown;
+				    }
+				    else
+				    {
+				        unitKind = Kind.None_kind;
+				    }
+				}
+
+				Quantity q = new Quantity(
+					1, finalCoef, finalDim, unitKind);
+
+				if (denominator)
+					tmp = tmp / q;
+				else
+					tmp = tmp * q;
+
+				if (str.Length == 0)
+					break;
+
+				switch (str[0])
+				{
+					case '*':
+						str = str.Substring(1);
+						break;
+
+					case '/':
+						str = str.Substring(1);
+						denominator = true;
+						break;
+
+					default:
+						throw new ArgumentException(
+						$"Expected * or /, found: {str[0]}");
+				}
+
+				if (str.Length == 0)
+					throw new ArgumentException("Unit expected");
+			}
+			return tmp;
         }
+        
+        private static bool CoeffEqual(double a, double b)
+		{
+			if (a == b)
+				return true;
+
+			return Math.Abs(a - b) <=
+				Math.Max(Math.Abs(a), Math.Abs(b)) * 1e-12;
+		}
+		
+		private static string FormatNumber(double value)
+		{
+			return value.ToString(
+				"G17",
+				CultureInfo.InvariantCulture);
+		}
+		
+		private static string FormatDimension(Dimension d)
+		{
+			string[] symbols =
+			{
+				"m", "kg", "s", "A", "K", "mol", "cd"
+			};
+
+			int[] powers =
+			{
+				d.L, d.M, d.T, d.I, d.K, d.N, d.J
+			};
+
+			var numerator = new List<string>();
+			var denominator = new List<string>();
+
+			for (int i = 0; i < symbols.Length; i++)
+			{
+				int power = powers[i];
+
+				if (power == 0)
+					continue;
+
+				if (power > 0)
+				{
+					numerator.Add(
+						symbols[i] +
+						(power == 1 ? "" : "^" + power));
+				}
+				else
+				{
+					denominator.Add(
+						symbols[i] +
+						(power == -1 ? "" : "^" + -(long)power));
+				}
+			}
+
+			if (numerator.Count == 0)
+			{
+				var negative = new List<string>();
+
+				for (int i = 0; i < symbols.Length; i++)
+				{
+					if (powers[i] < 0)
+						negative.Add(symbols[i] + "^" + powers[i]);
+				}
+
+				return string.Join("*", negative);
+			}
+
+			string result = string.Join("*", numerator);
+
+			if (denominator.Count > 0)
+				result += "/" + string.Join("*", denominator);
+
+			return result;
+		}
+		
+		public static string FormatQuantity(Quantity q)
+		{
+			string number = FormatNumber(q.val);
+
+			// Безразмерные величины
+			if (q.dimension == Quantity.NONEdim &&
+				q.kind == Kind.None_kind)
+			{
+				if (CoeffEqual(q.koef, 1))
+					return number;
+
+				if (CoeffEqual(q.koef, Math.PI))
+				{
+				    if (q.val == 1)
+				        return "π";
+				
+				    if (q.val == -1)
+				        return "-π";
+				
+				    return FormatNumber(q.val) + "π";
+				}
+
+				if (CoeffEqual(q.koef, 0.01))
+					return number + "%";
+
+				return FormatNumber(q.val * q.koef);
+			}
+
+			// Поиск единицы без приставки
+			foreach (var u in unit)
+			{
+				if (u.Value.dimen == q.dimension &&
+					u.Value.ki == q.kind &&
+					CoeffEqual(u.Value.coef, q.koef))
+				{
+					return number + " " + u.Key;
+				}
+			}
+
+			// Поиск единицы с приставкой
+			foreach (var u in unit)
+			{
+				if (u.Value.dimen != q.dimension ||
+					u.Value.ki != q.kind)
+					continue;
+
+				// Не используем приставки для этих единиц
+				if (u.Key == "kg" ||
+					u.Key == "tn" ||
+					u.Key == "min" ||
+					u.Key == "h" ||
+					u.Key == "°" ||
+					u.Key == "′" ||
+					u.Key == "″")
+					continue;
+
+				foreach (var p in prefixes)
+				{
+					double coef = u.Value.coef * p.Value;
+
+					if (CoeffEqual(coef, q.koef))
+						return number + " " + p.Key + u.Key;
+				}
+			}
+
+			// Поиск степеней единиц длины
+			foreach (int power in new[] { 2, 3, -1, -2, -3 })
+			{
+				if (q.dimension != Quantity.M * power ||
+					q.kind != Kind.None_kind)
+					continue;
+
+				if (CoeffEqual(q.koef, 1))
+					return number + " m^" + power;
+
+				foreach (var p in prefixes)
+				{
+					double coef = Math.Pow(p.Value, power);
+
+					if (CoeffEqual(coef, q.koef))
+					{
+						return number + " " +
+							p.Key + "m^" + power;
+					}
+				}
+			}
+
+			// Переход к единицам с коэффициентом 1
+			number = FormatNumber(q.val * q.koef);
+
+			foreach (var u in unit)
+			{
+				if (u.Value.dimen == q.dimension &&
+					u.Value.ki == q.kind &&
+					CoeffEqual(u.Value.coef, 1))
+				{
+					return number + " " + u.Key;
+				}
+			}
+
+			// Произвольная размерность
+			string dimension = FormatDimension(q.dimension);
+
+			if (dimension.Length == 0)
+				return number;
+
+			return number + " " + dimension;
+		}
     }
 }

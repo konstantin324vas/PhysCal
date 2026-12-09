@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "gP2wFJfuKzU=",
+  "dgSpecHash": "ujCjRoVTNj73SMjJAMstlYmG9Vc4++nd5UWd3sAAGdHhkRxEEOBdNklUHSX9yQnSj1jhnmtDbHwZhWwqaWVfng==",
   "success": true,
-  "projectFilePath": "/root/Programms/PhysLib/PhysLib.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "/home/constantinsynevgeniev/Проекты/PhysCal/PhysLib/PhysLib.csproj",
+  "expectedPackageFiles": [
+    "/home/constantinsynevgeniev/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.33/microsoft.aspnetcore.app.ref.8.0.33.nupkg.sha512"
+  ],
   "logs": []
 }

@@ -7,6 +7,19 @@ namespace MyConsoleApp
     {        
         static void Main(string[] args)        
         {            
+            
+            var q = Phys.QuantityParse("30J");
+            Console.WriteLine(q.dimension.L.ToString()+ " " + Quantity.NM.L.ToString());
+            Console.WriteLine(q.dimension.M.ToString()+ " " + Quantity.NM.M.ToString());
+            Console.WriteLine(q.dimension.T.ToString()+ " " + Quantity.NM.T.ToString());
+            Console.WriteLine(q.dimension.I.ToString()+ " " + Quantity.NM.I.ToString());
+            Console.WriteLine(q.dimension.K.ToString()+ " " + Quantity.NM.K.ToString());
+            Console.WriteLine(q.dimension.N.ToString()+ " " + Quantity.NM.N.ToString());
+            Console.WriteLine(q.dimension.J.ToString()+ " " + Quantity.NM.J.ToString());
+Console.WriteLine($"ToString='{q.ToString()}'");
+            Console.WriteLine(Phys.QuantityParse("30J").ToString());
+            
+            /*
             while(true)
             {
                 Quantity a = null;
@@ -32,9 +45,9 @@ namespace MyConsoleApp
                 string oper;
                 while(true)
                 {
-                    Console.WriteLine("Input operator (+,-,*,/,√,%):");
+                    Console.WriteLine("Input operator (+,-,*,/,s,%):");
                     oper = Console.ReadLine()?.Trim(); 
-                    if(oper[0] == '+' || oper[0] == '-' || oper[0] == '*' || oper[0] == '/' || oper[0] == '√' || oper[0] == '%')
+                    if(oper == "+" || oper == "-" || oper == "*" || oper == "/" || oper == "s" || oper == "%")
                     {
                         break;
                     } 
@@ -45,7 +58,7 @@ namespace MyConsoleApp
                 }
 
                 // --- Ввод второй величины (если нужно) ---
-                if(oper != "√")
+                if(oper != "s")
                 {
                     Console.WriteLine("Input second quantity:");
                     while(true)
@@ -65,25 +78,25 @@ namespace MyConsoleApp
                 // --- Вычисление ---
                 try
                 {
-                    switch(oper[0])
+                    switch(oper)
                     {
-                        case '+':
+                        case "+":
                             c = a + b;
                             break;
-                        case '-':
+                        case "-":
                             c = a - b;
                             break;
-                        case '*':
+                        case "*":
                             c = a * b;
                             break;
-                        case '/':
+                        case "/":
                             c = a / b;
                             break;
-                        case '√':
+                        case "s":
                             // Предполагается, что метод Phys.Sqrt возвращает Quantity
                             c = Phys.Sqrt(a); 
                             break;
-                        case '%':
+                        case "%":
                             // Предполагается, что метод Phys.Procent возвращает Quantity
                             c = Phys.Procent(a, b);
                             break;
@@ -114,7 +127,8 @@ namespace MyConsoleApp
                 {
                     break;
                 }
-            } 
+            }
+            */ 
         }    
     }
 }

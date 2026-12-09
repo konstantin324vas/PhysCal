@@ -4,13 +4,13 @@ namespace PhysLib
 {
 	public class Dimension
     {
-        private int _L; //m
-        private int _M; //kg
-        private int _T; //s
-        private int _I; //A
-        private int _K; //K
-        private int _N; //nu
-        private int _J; //cd
+        private readonly int _L; //m
+        private readonly int _M; //kg
+        private readonly int _T; //s
+        private readonly int _I; //A
+        private readonly int _K; //K
+        private readonly int _N; //nu
+        private readonly int _J; //cd
 
         public Dimension(int l, int m, int t, int i, int k, int n, int j)
         {
@@ -33,13 +33,13 @@ namespace PhysLib
             _J = 0;
 		}
 
-        public int L { set { _L = value; } get { return _L; } }
-        public int M { set { _M = value; } get { return _M; } }
-        public int T { set { _T = value; } get { return _T; } }
-        public int I { set { _I = value; } get { return _I; } }
-        public int K { set { _K = value; } get { return _K; } }
-        public int N { set { _N = value; } get { return _N; } }
-        public int J { set { _J = value; } get { return _J; } }
+        public int L { get { return _L; } }
+        public int M { get { return _M; } }
+        public int T { get { return _T; } }
+        public int I { get { return _I; } }
+        public int K { get { return _K; } }
+        public int N { get { return _N; } }
+        public int J { get { return _J; } }
 
         public static Dimension operator +(Dimension a, Dimension b)
         {
@@ -82,6 +82,19 @@ namespace PhysLib
         {
             return HashCode.Combine(_L, _M, _T, _I, _K, _N, _J);
         }
+        
+        public bool IsDimensionless =>
+			L == 0 && M == 0 && T == 0 &&
+			I == 0 && K == 0 && N == 0 && J == 0;
+			
+		public bool IsEven =>
+			L % 2 == 0 &&
+			M % 2 == 0 &&
+			T % 2 == 0 &&
+			I % 2 == 0 &&
+			K % 2 == 0 &&
+			N % 2 == 0 &&
+			J % 2 == 0;
     }
 
 }
