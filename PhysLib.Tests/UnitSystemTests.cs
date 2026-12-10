@@ -25,6 +25,27 @@ namespace PhysLib.Tests
 		            "foo", "bar", null, null,
 		            null, null, null
 		        });
+		        
+		private static readonly UnitSystem RestrictedSystem =
+			new UnitSystem(
+				"Restricted",
+				new Dictionary<string,
+					(double coef, Dimension dimen, Kind ki)>
+				{
+					{ "foo", (2.0, Quantity.M, Kind.None_kind) },
+					{ "bar", (3.0, Quantity.Mass, Kind.None_kind) }
+				},
+				new Dictionary<string, double>
+				{
+					{ "k", 1000.0 },
+					{ "m", 0.001 }
+				},
+				new string?[]
+				{
+					"foo", "bar", null, null,
+					null, null, null
+				},
+				new string[] { "foo" });
         
         [Theory]
         [InlineData("10m")]
@@ -222,6 +243,85 @@ namespace PhysLib.Tests
 		
 		    Assert.Throws<InvalidOperationException>(
 		        () => q.ToString(TestSystem));
+		}
+		
+		[Theory]
+		[InlineData("foo", true)]
+		[InlineData("bar", false)]
+		[InlineData("unknown", false)]
+		public void AllowsPrefixTest(
+		    string symbol, bool expected)
+		{
+		    Assert.Equal(
+		        expected,
+		        RestrictedSystem.AllowsPrefix(symbol));
+		}
+		
+		[Theory]
+		[InlineData("10foo", 20.0)]
+		[InlineData("10kfoo", 20000.0)]
+		[InlineData("10mfoo", 0.02)]
+		[InlineData("10bar", 30.0)]
+		public void AllowedPrefixParseTest(
+		    string input, double expected)
+		{
+		    Quantity q = Phys.QuantityParse(
+		        input, RestrictedSystem);
+		
+		    Assert.Equal(expected, q.val * q.koef, 10);
+		}
+		
+		[Theory]
+		[InlineData("10kbar")]
+		[InlineData("10mbar")]
+		public void ForbiddenPrefixParseTest(string input)
+		{
+		    Assert.Throws<ArgumentException>(() =>
+		        Phys.QuantityParse(input, RestrictedSystem));
+		}
+		
+		[Fact]
+		public void ForbiddenPrefixFormatTest()
+		{
+		    Quantity q = Phys.QuantityParse("2kbar", TestSystem);
+		
+		    string result = q.ToString(RestrictedSystem);
+		
+		    Assert.Equal("2000 bar", result);
+		}
+		
+		[Fact]
+		public void AllowedPrefixFormatTest()
+		{
+		    Quantity q = Phys.QuantityParse("2kfoo", TestSystem);
+		
+		    Assert.Equal(
+		        "2 kfoo",
+		        q.ToString(RestrictedSystem));
+		}
+		
+		[Fact]
+		public void UnknownPrefixableUnitTest()
+		{
+		    Assert.Throws<ArgumentException>(() =>
+		        new UnitSystem(
+		            "Invalid",
+		            new(),
+		            new(),
+		            null,
+		            new string[] { "foo" }));
+		}
+		
+		[Theory]
+		[InlineData("m")]
+		[InlineData("g")]
+		[InlineData("J")]
+		[InlineData("N")]
+		[InlineData("Pa")]
+		[InlineData("Ω")]
+		public void SIPrefixPermissionTest(string symbol)
+		{
+			Assert.True(UnitSystems.SI.AllowsPrefix(symbol));
 		}
     }
 }
