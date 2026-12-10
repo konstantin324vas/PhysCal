@@ -8,18 +8,23 @@ namespace PhysLib.Tests
     public class UnitSystemTests
     {
         private static readonly UnitSystem TestSystem =
-    new UnitSystem(
-        "Test",
-        new Dictionary<string,
-            (double coef, Dimension dimen, Kind ki)>
-        {
-            { "foo", (2.0, Quantity.M, Kind.None_kind) },
-            { "bar", (3.0, Quantity.Mass, Kind.None_kind) }
-        },
-        new Dictionary<string, double>
-        {
-            { "k", 1000.0 }
-        });
+		    new UnitSystem(
+		        "Test",
+		        new Dictionary<string,
+		            (double coef, Dimension dimen, Kind ki)>
+		        {
+		            { "foo", (2.0, Quantity.M, Kind.None_kind) },
+		            { "bar", (3.0, Quantity.Mass, Kind.None_kind) }
+		        },
+		        new Dictionary<string, double>
+		        {
+		            { "k", 1000.0 }
+		        },
+		        new string?[]
+		        {
+		            "foo", "bar", null, null,
+		            null, null, null
+		        });
         
         [Theory]
         [InlineData("10m")]
@@ -82,6 +87,141 @@ namespace PhysLib.Tests
 		
 		    Assert.Throws<ArgumentException>(
 		        () => Phys.QuantityParse("10m", TestSystem));
+		}
+		
+		[Theory]
+		[InlineData("10foo", "10 foo")]
+		[InlineData("5bar", "5 bar")]
+		[InlineData("2kfoo", "2 kfoo")]
+		public void CustomSystemFormatTest(
+		    string input, string expected)
+		{
+		    Quantity q = Phys.QuantityParse(input, TestSystem);
+		
+		    Assert.Equal(expected, q.ToString(TestSystem));
+		}
+		
+		[Fact]
+		public void CustomSystemToSIFormatTest()
+		{
+		    Quantity q = Phys.QuantityParse("10foo", TestSystem);
+		
+		    Assert.Equal("20 m", q.ToString(UnitSystems.SI));
+		}
+		
+		[Fact]
+		public void SIToCustomSystemFormatTest()
+		{
+		    Quantity q = Phys.QuantityParse("10m");
+		
+		    string result = q.ToString(TestSystem);
+		
+		    Quantity parsed = Phys.QuantityParse(result, TestSystem);
+		
+		    Assert.Equal(q.val * q.koef,
+		        parsed.val * parsed.koef, 10);
+		
+		    Assert.Equal(q.dimension, parsed.dimension);
+		    Assert.Equal(q.kind, parsed.kind);
+		}
+		
+		[Theory]
+		[InlineData(0, "m")]
+		[InlineData(1, "kg")]
+		[InlineData(2, "s")]
+		[InlineData(3, "A")]
+		[InlineData(4, "K")]
+		[InlineData(5, "mol")]
+		[InlineData(6, "cd")]
+		public void SIBaseUnitsTest(int index, string expected)
+		{
+		    Assert.Equal(
+		        expected, UnitSystems.SI.BaseUnits[index]);
+		}
+		
+		[Fact]
+		public void CustomBaseUnitsTest()
+		{
+		    Assert.Equal("foo", TestSystem.BaseUnits[0]);
+		    Assert.Equal("bar", TestSystem.BaseUnits[1]);
+		    Assert.Null(TestSystem.BaseUnits[2]);
+		}
+		
+		[Fact]
+		public void InvalidBaseUnitsCountTest()
+		{
+		    Assert.Throws<ArgumentException>(() =>
+		        new UnitSystem(
+		            "Invalid",
+		            new(),
+		            new(),
+		            new string?[] { "m" }));
+		}
+		
+		[Fact]
+		public void UnknownBaseUnitTest()
+		{
+		    Assert.Throws<ArgumentException>(() =>
+		        new UnitSystem(
+		            "Invalid",
+		            new(),
+		            new(),
+		            new string?[]
+		            {
+		                "foo", null, null, null,
+		                null, null, null
+		            }));
+		}
+		
+		[Theory]
+		[InlineData("20m^2", "5 foo^2")]
+		[InlineData("24m^3", "3 foo^3")]
+		[InlineData("12kg/m", "8 bar/foo")]
+		[InlineData("12kg*m", "2 foo*bar")]
+		[InlineData("6m^-1", "12 foo^-1")]
+		[InlineData("12m^-2", "48 foo^-2")]
+		[InlineData("3kg/m^3", "8 bar/foo^3")]
+		public void CustomCompoundFormatTest(
+			string input, string expected)
+		{
+			Quantity q = Phys.QuantityParse(input);
+
+			Assert.Equal(expected, q.ToString(TestSystem));
+		}
+		
+		[Theory]
+		[InlineData("20m^2")]
+		[InlineData("24m^3")]
+		[InlineData("12kg/m")]
+		[InlineData("12kg*m")]
+		[InlineData("6m^-1")]
+		[InlineData("12m^-2")]
+		[InlineData("3kg/m^3")]
+		public void CustomCompoundRoundTripTest(string input)
+		{
+			Quantity original = Phys.QuantityParse(input);
+
+			string formatted = original.ToString(TestSystem);
+
+			Quantity restored =
+				Phys.QuantityParse(formatted, TestSystem);
+
+			Assert.Equal(
+				original.val * original.koef,
+				restored.val * restored.koef,
+				10);
+
+			Assert.Equal(original.dimension, restored.dimension);
+			Assert.Equal(original.kind, restored.kind);
+		}
+		
+		[Fact]
+		public void MissingBaseUnitTest()
+		{
+		    Quantity q = Phys.QuantityParse("10m/s");
+		
+		    Assert.Throws<InvalidOperationException>(
+		        () => q.ToString(TestSystem));
 		}
     }
 }
