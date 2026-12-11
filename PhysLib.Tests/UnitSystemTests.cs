@@ -46,6 +46,23 @@ namespace PhysLib.Tests
 					null, null, null
 				},
 				new string[] { "foo" });
+				
+		private static readonly UnitSystem SpecialSymbolSystem =
+		    new UnitSystem(
+		        "SpecialSymbols",
+		        new Dictionary<string, (double, Dimension, Kind)>
+		        {
+		            ["axe"] = (2, Quantity.M, Kind.None_kind),
+		            ["rod"] = (3, Quantity.M, Kind.None_kind),
+		            ["@"] = (5, Quantity.M, Kind.None_kind),
+		            ["#"] = (7, Quantity.M, Kind.None_kind)
+		        },
+		        new Dictionary<string, double>(),
+		        new string?[]
+		        {
+		            "axe", null, null, null, null, null, null
+		        }
+		    );
         
         [Theory]
         [InlineData("10m")]
@@ -348,6 +365,28 @@ namespace PhysLib.Tests
 				input, TestSystem);
 
 			Assert.Equal(expected, q.val * q.koef, 10);
+		}
+		
+		[Theory]
+		[InlineData("2axe3rod", 13)]
+		[InlineData("2axe3axe", 10)]
+		[InlineData("2@3#", 31)]
+		[InlineData("2#3@", 29)]
+		[InlineData("2axe3@", 19)]
+		[InlineData("2@3axe", 16)]
+		[InlineData("-2axe3rod", -13)]
+		[InlineData("-2@+3#", 11)]
+		[InlineData("2axe3rod4@", 33)]
+		[InlineData("2 axe 3 rod", 13)]
+		public void SpecialSymbolMixedQuantityTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, SpecialSymbolSystem);
+
+			Assert.Equal(expected, q.val * q.koef, 10);
+			Assert.Equal(Quantity.M, q.dimension);
+			Assert.Equal(Kind.None_kind, q.kind);
 		}
     }
 }

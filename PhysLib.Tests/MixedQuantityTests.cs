@@ -157,7 +157,61 @@ namespace PhysLib.Tests
 		    Assert.Equal(expected, q.val * q.koef, 10);
 		}
 		
+		[Theory]
+		[InlineData("1.23m", "1 m 23 cm")]
+		[InlineData("1.01m", "1 m 1 cm")]
+		[InlineData("1.99m", "1 m 99 cm")]
+		[InlineData("0.03m", "3 cm")]
+		[InlineData("0.29m", "29 cm")]
+		[InlineData("2.35m", "2 m 35 cm")]
+		[InlineData("10.07m", "10 m 7 cm")]
+		[InlineData("-1.23m", "-1 m 23 cm")]
+		[InlineData("1.234m", "1 m 23.4 cm")]
+		[InlineData("1.2345m", "1 m 23.45 cm")]
+		public void MixedFormattingPrecisionTest(
+		    string input, string expected)
+		{
+		    Quantity q = Phys.QuantityParse(input);
 		
+		    Assert.Equal(
+		        expected,
+		        q.ToMixedString("m", "cm"));
+		}
 		
+		[Theory]
+		[InlineData("1.234m", "1 m 23 cm 4 mm")]
+		[InlineData("1.001m", "1 m 1 mm")]
+		[InlineData("1.999m", "1 m 99 cm 9 mm")]
+		[InlineData("1.03m", "1 m 3 cm")]
+		[InlineData("0.029m", "2 cm 9 mm")]
+		[InlineData("1.005m", "1 m 5 mm")]
+		[InlineData("1.009m", "1 m 9 mm")]
+		[InlineData("-1.234m", "-1 m 23 cm 4 mm")]
+		public void MixedThreeUnitsPrecisionTest(
+		    string input, string expected)
+		{
+		    Quantity q = Phys.QuantityParse(input);
+		
+		    Assert.Equal(
+		        expected,
+		        q.ToMixedString("m", "cm", "mm"));
+		}
+		
+		[Theory]
+		[InlineData("0.000001m", "0.001 mm")]
+		[InlineData("0.000000001m", "1E-06 mm")]
+		[InlineData("1.000001m", "1 m 0.001 mm")]
+		[InlineData("1.13m", "1 m 13 cm")]
+		[InlineData("1.14m", "1 m 14 cm")]
+		[InlineData("1.15m", "1 m 15 cm")]
+		public void MixedSmallRemainderTest(
+		    string input, string expected)
+		{
+		    Quantity q = Phys.QuantityParse(input);
+		
+		    Assert.Equal(
+		        expected,
+		        q.ToMixedString("m", "cm", "mm"));
+		}
     }
 }
