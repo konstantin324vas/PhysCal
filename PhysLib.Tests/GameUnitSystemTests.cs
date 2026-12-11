@@ -193,5 +193,120 @@ namespace PhysLib.Tests
 				formatted,
 				restored.ToMixedString(UnitSystems.Game));
 		}
+		
+		[Theory]
+		[InlineData("1instant", 1.0 / 60)]
+		[InlineData("1goutte", 1)]
+		[InlineData("1coupe", 60)]
+		[InlineData("1cruche", 3600)]
+		[InlineData("1jour", 86400)]
+		[InlineData("60instant", 1)]
+		[InlineData("60goutte", 60)]
+		[InlineData("60coupe", 3600)]
+		[InlineData("24cruche", 86400)]
+		public void GameTimeParseTest(
+		    string input, double expected)
+		{
+		    Quantity q = Phys.QuantityParse(
+		        input, UnitSystems.Game);
+		
+		    Assert.Equal(expected, q.val * q.koef, 12);
+		    Assert.Equal(Quantity.Sec, q.dimension);
+		    Assert.Equal(Kind.None_kind, q.kind);
+		}
+		
+		[Theory]
+		[InlineData("2cruche30coupe", 9000)]
+		[InlineData("1cruche30coupe15goutte", 5415)]
+		[InlineData("1jour2cruche", 93600)]
+		[InlineData("1coupe30goutte", 90)]
+		[InlineData("1goutte30instant", 1.5)]
+		[InlineData("1jour1cruche1coupe1goutte", 90061)]
+		[InlineData("-2cruche30coupe", -9000)]
+		[InlineData("2cruche-30coupe", 5400)]
+		public void GameMixedTimeParseTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, UnitSystems.Game);
+
+			Assert.Equal(expected, q.val * q.koef, 10);
+			Assert.Equal(Quantity.Sec, q.dimension);
+		}
+		
+		[Theory]
+		[InlineData("1s", "1 goutte")]
+		[InlineData("60s", "1 coupe")]
+		[InlineData("3600s", "1 cruche")]
+		[InlineData("86400s", "1 jour")]
+		[InlineData("9000s", "2 cruche 30 coupe")]
+		[InlineData("5415s", "1 cruche 30 coupe 15 goutte")]
+		[InlineData("93600s", "1 jour 2 cruche")]
+		[InlineData("90s", "1 coupe 30 goutte")]
+		[InlineData("0.5s", "30 instant")]
+		[InlineData("1.5s", "1 goutte 30 instant")]
+		[InlineData("-9000s", "-2 cruche 30 coupe")]
+		[InlineData("0s", "0 instant")]
+		public void GameTimeAutomaticFormattingTest(
+			string input, string expected)
+		{
+			Quantity q = Phys.QuantityParse(input);
+
+			Assert.Equal(
+				expected,
+				q.ToMixedString(UnitSystems.Game));
+		}
+		
+		[Theory]
+		[InlineData("1.234567s")]
+		[InlineData("5415.125s")]
+		[InlineData("86400.12345s")]
+		[InlineData("-93600.5s")]
+		[InlineData("1e-12s")]
+		[InlineData("0s")]
+		public void GameTimeRoundTripTest(string input)
+		{
+			Quantity original = Phys.QuantityParse(input);
+
+			string formatted =
+				original.ToMixedString(UnitSystems.Game);
+
+			Quantity restored = Phys.QuantityParse(
+				formatted, UnitSystems.Game);
+
+			double expected = original.val * original.koef;
+			double actual = restored.val * restored.koef;
+
+			double tolerance = Math.Abs(expected) * 1e-12;
+
+			Assert.InRange(
+				actual,
+				expected - tolerance,
+				expected + tolerance);
+
+			Assert.Equal(original.dimension, restored.dimension);
+			Assert.Equal(original.kind, restored.kind);
+
+			Assert.Equal(
+				formatted,
+				restored.ToMixedString(UnitSystems.Game));
+		}
+		
+		[Theory]
+		[InlineData("1toise/goutte", 2)]
+		[InlineData("1toise/goutte^2", 2)]
+		[InlineData("1livre*toise/goutte", 1)]
+		[InlineData("1livre*toise/goutte^2", 1)]
+		[InlineData("1livre*toise^2/goutte^2", 2)]
+		[InlineData("1livre*toise^2/goutte^3", 2)]
+		[InlineData("1livre/toise/goutte^2", 0.25)]
+		public void GameMechanicalQuantityParseTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, UnitSystems.Game);
+
+			Assert.Equal(expected, q.val * q.koef, 12);
+		}
     }
 }
