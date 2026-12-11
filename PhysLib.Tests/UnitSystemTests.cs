@@ -323,5 +323,31 @@ namespace PhysLib.Tests
 		{
 			Assert.True(UnitSystems.SI.AllowsPrefix(symbol));
 		}
+		
+		[Theory]
+		[InlineData("10 foo 5 foo", 30)]
+		[InlineData("2 kfoo 5 foo", 4010)]
+		[InlineData("3 bar 2 bar", 15)]
+		public void CustomMixedQuantityTest(
+		    string input, double expected)
+		{
+		    Quantity q = Phys.QuantityParse(input, TestSystem);
+		
+		    Assert.Equal(expected, q.val * q.koef, 10);
+		}
+		
+		[Theory]
+		[InlineData("-2kfoo5foo", -4010)]
+		[InlineData("-2kfoo+5foo", -3990)]
+		[InlineData("2kfoo-5foo", 3990)]
+		[InlineData("-3bar2bar", -15)]
+		public void SignedCustomMixedQuantityTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, TestSystem);
+
+			Assert.Equal(expected, q.val * q.koef, 10);
+		}
     }
 }
