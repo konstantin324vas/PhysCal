@@ -20,6 +20,12 @@ namespace PhysLib.Tests
 		[InlineData("1e-3m5mm", 0.006)]
 		[InlineData("10km500 m", 10500)]
 		[InlineData("10 km500m", 10500)]
+		[InlineData("1e6m500km", 1500000)]
+		[InlineData("1e-3m500μm", 0.0015)]
+		[InlineData("0m0cm0mm", 0)]
+		[InlineData("0m5cm", 0.05)]
+		[InlineData("1.5m2.5cm", 1.525)]
+		[InlineData("1,5m2,5cm", 1.525)]
         public void MixedLengthTest(
             string input, double expected)
         {
@@ -67,6 +73,14 @@ namespace PhysLib.Tests
         [InlineData("10m^2500cm^2")]
         [InlineData("10m^3500cm^3")]
 		[InlineData("10m^-2500cm^-2")]
+		[InlineData("10J 5N*m")]
+		[InlineData("10Hz 5Bq")]
+		[InlineData("10rad 5sr")]
+		[InlineData("10m/s 5m/s^2")]
+		[InlineData("10m500")]
+		[InlineData("10m--5cm")]
+		[InlineData("10m++5cm")]
+		[InlineData("10m 5cm 3kg")]
         public void InvalidMixedQuantityTest(string input)
         {
             Assert.Throws<ArgumentException>(() =>
@@ -113,6 +127,36 @@ namespace PhysLib.Tests
 			Assert.Equal(expected, q.val * q.koef, 10);
 			Assert.Equal(Quantity.Mass, q.dimension);
 		}
+		
+		[Theory]
+		[InlineData("2h30min", 9000)]
+		[InlineData("1h30min15s", 5415)]
+		[InlineData("1min30s", 90)]
+		[InlineData("-1h30min", -5400)]
+		[InlineData("1h-30min", 1800)]
+		public void MixedTimeTest(
+		    string input, double expected)
+		{
+		    Quantity q = Phys.QuantityParse(input);
+		
+		    Assert.Equal(expected, q.val * q.koef, 10);
+		    Assert.Equal(Quantity.Sec, q.dimension);
+		}
+		
+		[Theory]
+		[InlineData("36km/h 5m/s", 15)]
+		[InlineData("10m/s 50cm/s", 10.5)]
+		[InlineData("2m/s^2 50cm/s^2", 2.5)]
+		[InlineData("2m^3 500cm^3", 2.0005)]
+		[InlineData("1m^-1 1cm^-1", 101)]
+		public void MixedDerivedQuantityTest(
+		    string input, double expected)
+		{
+		    Quantity q = Phys.QuantityParse(input);
+		
+		    Assert.Equal(expected, q.val * q.koef, 10);
+		}
+		
 		
 		
     }
