@@ -9,55 +9,86 @@ namespace PhysLib.Tests
         // для всех научных единиц.
 
         [Theory]
-        [InlineData("albert")]
-        [InlineData("kason")]
-        [InlineData("lard")]
-        [InlineData("morr")]
-        [InlineData("nimif")]
-        [InlineData("avenc")]
-        [InlineData("odolo")]
-        [InlineData("ragna")]
-        [InlineData("lesti")]
-        [InlineData("brigitte")]
-        [InlineData("cels")]
-        [InlineData("gisl")]
-        [InlineData("darion")]
-        [InlineData("triel")]
-        [InlineData("zidd")]
-        [InlineData("imal")]
-        [InlineData("cera")]
-        [InlineData("luma")]
-        [InlineData("luxar")]
-        [InlineData("nitor")]
-        [InlineData("becquerel")]
-        [InlineData("radian")]
-        [InlineData("steradian")]
-        public void GameMixedChainRegistrationTest(
-            string unit)
-        {
-            Quantity q = Phys.QuantityParse(
-                "1" + unit, UnitSystems.Game);
 
-            Assert.True(
-                UnitSystems.Game.TryGetMixedUnits(
-                    q.dimension,
-                    q.kind,
-                    out var chain));
+		// Linear units
+		[InlineData("gisl", true)]
+		[InlineData("ragna", true)]
+		[InlineData("cera", true)]
+		[InlineData("luma", true)]
+		[InlineData("luxar", true)]
+		[InlineData("nitor", true)]
+		[InlineData("radian", true)]
+		[InlineData("steradian", true)]
+		[InlineData("becquerel", true)]
 
-            Assert.Equal(11, chain.Count);
+		// Mass units
+		[InlineData("albert", false)]
+		[InlineData("kason", false)]
+		[InlineData("lard", false)]
+		[InlineData("morr", false)]
+		[InlineData("nimif", false)]
+		[InlineData("avenc", false)]
+		[InlineData("odolo", false)]
+		[InlineData("lesti", false)]
+		[InlineData("brigitte", false)]
+		[InlineData("cels", false)]
+		[InlineData("darion", false)]
+		[InlineData("triel", false)]
+		[InlineData("zidd", false)]
+		[InlineData("imal", false)]
 
-            Assert.Equal("tonne" + unit, chain[0]);
-            Assert.Equal("quintal" + unit, chain[1]);
-            Assert.Equal("tod" + unit, chain[2]);
-            Assert.Equal("stone" + unit, chain[3]);
-            Assert.Equal("clove" + unit, chain[4]);
-            Assert.Equal("quartern" + unit, chain[5]);
-            Assert.Equal(unit, chain[6]);
-            Assert.Equal("once" + unit, chain[7]);
-            Assert.Equal("gros" + unit, chain[8]);
-            Assert.Equal("dram" + unit, chain[9]);
-            Assert.Equal("grain" + unit, chain[10]);
-        }
+		public void GameMixedChainRegistrationTest(
+			string unit, bool isLinear)
+		{
+			Quantity q = Phys.QuantityParse(
+				"1" + unit, UnitSystems.Game);
+
+			Assert.True(
+				UnitSystems.Game.TryGetMixedUnits(
+					q.dimension,
+					q.kind,
+					out var chain));
+
+			string[] expectedPrefixes = isLinear
+				? new[]
+				{
+					"lieue",
+					"mile",
+					"furlong",
+					"chain",
+					"perche",
+					"",
+					"pied",
+					"pouce",
+					"ligne",
+					"point"
+				}
+				: new[]
+				{
+					"tonne",
+					"quintal",
+					"tod",
+					"stone",
+					"clove",
+					"quartern",
+					"",
+					"once",
+					"gros",
+					"dram",
+					"grain"
+				};
+
+			Assert.Equal(
+				expectedPrefixes.Length,
+				chain.Count);
+
+			for (int i = 0; i < chain.Count; i++)
+			{
+				Assert.Equal(
+					expectedPrefixes[i] + unit,
+					chain[i]);
+			}
+		}
 
         // 2. Проверка автоматического
         // смешанного форматирования.
@@ -187,9 +218,7 @@ namespace PhysLib.Tests
             "0.25lx",
             "1 luxar")]
 
-        [InlineData(
-            "33lm",
-            "1 todluma 1 luma")]
+        [InlineData("33lm", "2 chainluma 3 percheluma")]
 
         public void SIToGameMixedPrefixTest(
             string input,
@@ -438,6 +467,68 @@ namespace PhysLib.Tests
 		    Assert.Throws<ArgumentException>(() =>
 		        Phys.QuantityParse(
 		            input, UnitSystems.Game));
+		}
+		
+		[Theory]
+		[InlineData("2880gisl", "1 lieuegisl")]
+		[InlineData("960gisl", "1 milegisl")]
+		[InlineData("120gisl", "1 furlonggisl")]
+		[InlineData("12gisl", "1 chaingisl")]
+		[InlineData("3gisl", "1 perchegisl")]
+		[InlineData("1gisl", "1 gisl")]
+		
+		[InlineData("1000gisl",
+		    "1 milegisl 3 chaingisl 1 perchegisl 1 gisl")]
+		
+		[InlineData("960ragna", "1 mileragna")]
+		[InlineData("123cera", "1 furlongcera 1 perchecera")]
+		[InlineData("33luma", "2 chainluma 3 percheluma")]
+		[InlineData("13luxar", "1 chainluxar 1 luxar")]
+		[InlineData("4nitor", "1 perchenitor 1 nitor")]
+		
+		[InlineData("1piedradian", "1 piedradian")]
+		[InlineData("12pouceradian", "1 piedradian")]
+		[InlineData("12lignesteradian", "1 poucesteradian")]
+		[InlineData("6pointsteradian", "1 lignesteradian")]
+		
+		[InlineData("-13gisl", "-1 chaingisl 1 gisl")]
+		[InlineData("0gisl", "0 pointgisl")]
+		[InlineData("0radian", "0 pointradian")]
+		[InlineData("0steradian", "0 pointsteradian")]
+		
+		public void GameLinearMixedFormattingTest(
+		    string input, string expected)
+		{
+		    Quantity q = Phys.QuantityParse(
+		        input, UnitSystems.Game);
+		
+		    Assert.Equal(
+		        expected,
+		        q.ToMixedString(UnitSystems.Game));
+		}
+		
+		[Theory]
+		[InlineData("1stoneluma",
+		    "1 chainluma 1 percheluma 1 luma")]
+		
+		[InlineData("1miletriel",
+		    "7 quintaltriel 2 todtriel")]
+		
+		[InlineData("1quarternradian",
+		    "1 percheradian 1 radian")]
+		
+		[InlineData("1perchedarion",
+		    "3 darion")]
+		
+		public void GameCrossGroupPrefixFormattingTest(
+		    string input, string expected)
+		{
+		    Quantity q = Phys.QuantityParse(
+		        input, UnitSystems.Game);
+		
+		    Assert.Equal(
+		        expected,
+		        q.ToMixedString(UnitSystems.Game));
 		}
     }
 }
