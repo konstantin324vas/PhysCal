@@ -55,13 +55,13 @@ namespace PhysLib.Tests
         [Theory]
         [InlineData("5A", "5 albert")]
         [InlineData("10C", "10 kason")]
-        [InlineData("12V", "6 lard")]
-        [InlineData("100Ω", "50 morr")]
+        [InlineData("12V", "12 yardlard")]
+        [InlineData("100Ω", "100 yardmorr")]
         [InlineData("2F", "4 nimif")]
         [InlineData("3S", "6 avenc")]
-        [InlineData("4Wb", "2 odolo")]
+        [InlineData("4Wb", "4 yardodolo")]
         [InlineData("5T", "10 ragna")]
-        [InlineData("6H", "3 lesti")]
+        [InlineData("6H", "6 yardlesti")]
         public void GameElectricalFormattingTest(
             string input,
             string expected)

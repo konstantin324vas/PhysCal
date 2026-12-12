@@ -44,15 +44,15 @@ namespace PhysLib.Tests
         [InlineData("1Hz", "1 gisl")]
         [InlineData("60Hz", "60 gisl")]
         [InlineData("10N", "10 darion")]
-        [InlineData("20J", "10 triel")]
-        [InlineData("100J", "50 triel")]
-        [InlineData("20W", "10 zidd")]
-        [InlineData("100W", "50 zidd")]
-        [InlineData("1Pa", "4 imal")]
-        [InlineData("100Pa", "400 imal")]
+        [InlineData("20J", "20 yardtriel")]
+        [InlineData("100J", "100 yardtriel")]
+        [InlineData("20W", "20 yardzidd")]
+        [InlineData("100W", "100 yardzidd")]
+        [InlineData("1Pa", "1 quarternimal")]
+        [InlineData("100Pa", "100 quarternimal")]
         [InlineData("-10N", "-10 darion")]
-        [InlineData("0J", "0 triel")]
-        [InlineData("0Pa", "0 imal")]
+        [InlineData("0J", "0 yardtriel")]
+        [InlineData("0Pa", "0 quarternimal")]
         public void GameMechanicsFormattingTest(
             string input,
             string expected)

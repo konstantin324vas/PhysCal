@@ -42,10 +42,10 @@ namespace PhysLib.Tests
         [InlineData("10cd", "10 cera")]
         [InlineData("1lm", "1 luma")]
         [InlineData("100lm", "100 luma")]
-        [InlineData("1lx", "4 luxar")]
-        [InlineData("25lx", "100 luxar")]
-        [InlineData("1cd/m^2", "4 nitor")]
-        [InlineData("100cd/m^2", "400 nitor")]
+        [InlineData("1lx", "1 quarternluxar")]
+        [InlineData("25lx", "25 quarternluxar")]
+        [InlineData("1cd/m^2", "1 quarternnitor")]
+        [InlineData("100cd/m^2", "100 quarternnitor")]
         public void GamePhotometryFormattingTest(
             string input,
             string expected)
