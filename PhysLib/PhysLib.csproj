@@ -4,6 +4,22 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+
+    <Authors>Konstantin Vasiliev</Authors>
+    <Description>
+      Dimension-aware physical computation library
+      with customizable measurement systems.
+    </Description>
+    <RepositoryUrl>
+      https://github.com/konstantin324vas/PhysCal
+    </RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>
+      physics;units;dimensions;measurement;science
+    </PackageTags>
   </PropertyGroup>
 
 </Project>

@@ -302,7 +302,7 @@ namespace PhysLib.Tests
 		public void ParseElectricalUnitsTest()
 		{
 		    AssertQuantity(
-		        Phys.QuantityParse("10q"),
+		        Phys.QuantityParse("10C"),
 		        10, Quantity.Charge, Kind.None_kind);
 		
 		    AssertQuantity(
