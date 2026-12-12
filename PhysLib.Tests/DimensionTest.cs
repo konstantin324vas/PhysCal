@@ -133,7 +133,7 @@ namespace PhysLib.Tests
 		[Fact]
 		public void NullComparisonTest()
 		{
-			Dimension a = null;
+			Dimension? a = null;
 			Dimension b = new Dimension();
 
 			Assert.False(a == b);
