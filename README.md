@@ -473,3 +473,10 @@ The test suite covers:
 ## Author
 
 Konstantin Vasiliev
+
+
+## Documentation
+
+- [API Reference](docs/API.md)
+- [Game Measurement System](docs/GAME_UNITS.md)
+
