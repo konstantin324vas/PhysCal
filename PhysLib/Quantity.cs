@@ -27,6 +27,8 @@ namespace PhysLib
 
         public static readonly Dimension Speed = new Dimension(1, 0, -1, 0, 0, 0, 0);
         public static readonly Dimension Acceleration = new Dimension(1, 0, -2, 0, 0, 0, 0);
+        public static readonly Dimension Mol =
+			new Dimension(0, 0, 0, 0, 0, 1, 0);
 
         public static readonly Dimension Mass = new Dimension(0, 1, 0, 0, 0, 0, 0);
         public static readonly Dimension Density = new Dimension(-3, 1, 0, 0, 0, 0, 0);
@@ -65,19 +67,19 @@ namespace PhysLib
 
         public double val
         {
-            set { _val = value; }
+            //set { _val = value; }
             get { return _val; }
         }
 
         public double koef
         {
-            set { _koef = value; }
+            //set { _koef = value; }
             get { return _koef; }
         }
 
         public Dimension dimension
         {
-            set { _dimension = value; }
+            //set { _dimension = value; }
             get { return _dimension; }
         }
 
@@ -304,7 +306,30 @@ namespace PhysLib
 			}
 
 			// Определение рода величины
-			if (tmp.dimension == JK ||
+			// Illuminance * Area = Luminous flux
+			if ((a.kind == Kind.Lx &&
+				 b.dimension == M2 &&
+				 b.kind == Kind.None_kind)
+				||
+				(b.kind == Kind.Lx &&
+				 a.dimension == M2 &&
+				 a.kind == Kind.None_kind))
+			{
+				tmp.kind = Kind.Lm;
+			}
+
+			// Luminance * Area = Luminous intensity
+			else if ((a.kind == Kind.Cd_m2 &&
+					  b.dimension == M2 &&
+					  b.kind == Kind.None_kind)
+					 ||
+					 (b.kind == Kind.Cd_m2 &&
+					  a.dimension == M2 &&
+					  a.kind == Kind.None_kind))
+			{
+				tmp.kind = Kind.Cd;
+			}
+			else if (tmp.dimension == JK ||
 				tmp.dimension == NM ||
 				tmp.dimension == naS ||
 				tmp.dimension == CDnaM2 ||
@@ -385,7 +410,13 @@ namespace PhysLib
 			}
 
 			// Определение рода величины
-			if (tmp.dimension == JK ||
+			if (a.kind == Kind.Rad &&
+			    b.dimension == Sec &&
+			    b.kind == Kind.None_kind)
+			{
+			    tmp.kind = Kind.Rad_S;
+			}
+			else if (tmp.dimension == JK ||
 				tmp.dimension == NM ||
 				tmp.dimension == naS ||
 				tmp.dimension == NONEdim)
@@ -425,6 +456,24 @@ namespace PhysLib
         public override string ToString()
 		{
 			return Phys.FormatQuantity(this);
+		}
+		
+		public string ToString(UnitSystem system)
+		{
+		    return Phys.FormatQuantity(this, system);
+		}
+		
+		public string ToMixedString(params string[] units)
+		{
+			return Phys.FormatMixedQuantity(
+		        this, UnitSystems.SI, units);
+		}
+		
+		public string ToMixedString(
+		    UnitSystem system, params string[] units)
+		{
+		    return Phys.FormatMixedQuantity(
+		        this, system, units);
 		}
     }
 }

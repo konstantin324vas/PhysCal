@@ -61,22 +61,35 @@ namespace PhysLib
 			return new Dimension(b.L*a, b.M*a, b.T*a, b.I*a, b.K*a, b.N*a, b.J*a ); 
 		}
 
-        public static bool operator ==(Dimension a, Dimension b)
-        {
-            if (ReferenceEquals(a, b)) return true;
-            if (a is null || b is null) return false;
-            return a.L == b.L && a.M == b.M && a.T == b.T && a.I == b.I && a.K == b.K && a.N == b.N && a.J == b.J;
-        }
-
-        public static bool operator !=(Dimension a, Dimension b)
-        {
-            return !(a == b);
-        }
-
-        public override bool Equals(object obj)
-        {
-            return obj is Dimension d && this == d;
-        }
+        public static bool operator ==(
+		    Dimension? a, Dimension? b)
+		{
+		    if (ReferenceEquals(a, b))
+		        return true;
+		
+		    if (a is null || b is null)
+		        return false;
+		
+		    return a.L == b.L &&
+		           a.M == b.M &&
+		           a.T == b.T &&
+		           a.I == b.I &&
+		           a.K == b.K &&
+		           a.N == b.N &&
+		           a.J == b.J;
+		}
+		
+		public static bool operator !=(
+		    Dimension? a, Dimension? b)
+		{
+		    return !(a == b);
+		}
+		
+		public override bool Equals(object? obj)
+		{
+		    return obj is Dimension other &&
+		           this == other;
+		}
 
         public override int GetHashCode()
         {
