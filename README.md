@@ -475,8 +475,12 @@ The test suite covers:
 Konstantin Vasiliev
 
 
+
 ## Documentation
 
 - [API Reference](docs/API.md)
 - [Game Measurement System](docs/GAME_UNITS.md)
+- [Custom Measurement Systems](docs/CUSTOM_UNIT_SYSTEMS.md)
+- [Changelog](CHANGELOG.md)
+
 
