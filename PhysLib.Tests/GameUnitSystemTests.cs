@@ -308,5 +308,181 @@ namespace PhysLib.Tests
 
 			Assert.Equal(expected, q.val * q.koef, 12);
 		}
+		
+		[Theory]
+		[InlineData("1toise^2", 4)]
+		[InlineData("1yard^2", 1)]
+		[InlineData("9pied^2", 1)]
+		[InlineData("1pouce^2", 1.0 / 1296)]
+		[InlineData("1perche^2", 36)]
+		[InlineData("1chain^2", 576)]
+		[InlineData("1mile^2", 3686400)]
+		[InlineData("1toise^2 9pied^2", 5)]
+		public void GameAreaParseTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, UnitSystems.Game);
+
+			Assert.Equal(expected, q.val * q.koef, 10);
+			Assert.Equal(Quantity.M2, q.dimension);
+			Assert.Equal(Kind.None_kind, q.kind);
+		}
+		
+		[Theory]
+		[InlineData("1toise^3", 8)]
+		[InlineData("1yard^3", 1)]
+		[InlineData("1pied^3", 1.0 / 27)]
+		[InlineData("27pied^3", 1)]
+		[InlineData("216pied^3", 8)]
+		[InlineData("1pouce^3", 1.0 / 46656)]
+		[InlineData("1728pouce^3", 1.0 / 27)]
+		public void GameGeometricVolumeTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, UnitSystems.Game);
+
+			Assert.Equal(expected, q.val * q.koef, 12);
+			Assert.Equal(Quantity.M3, q.dimension);
+			Assert.Equal(Kind.None_kind, q.kind);
+		}
+		
+		[Theory]
+		[InlineData("1boisseau", 0.8)]
+		[InlineData("1butt", 0.4)]
+		[InlineData("1hogshead", 0.2)]
+		[InlineData("1barrel", 0.128)]
+		[InlineData("1firkin", 0.032)]
+		[InlineData("1gallon", 0.004)]
+		[InlineData("1quart", 0.001)]
+		[InlineData("1pint", 0.0005)]
+		[InlineData("1half", 0.00025)]
+		[InlineData("1gill", 0.000125)]
+		[InlineData("1huit", 0.0000625)]
+		[InlineData("1fluid_once", 0.00003125)]
+		public void GameCapacityParseTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, UnitSystems.Game);
+
+			Assert.Equal(expected, q.val * q.koef, 12);
+			Assert.Equal(Quantity.M3, q.dimension);
+			Assert.Equal(Kind.None_kind, q.kind);
+		}
+		
+		[Theory]
+		[InlineData("1toise^3", "10boisseau")]
+		[InlineData("1yard^3", "27pied^3")]
+		[InlineData("1yard^3", "5hogshead")]
+		[InlineData("1boisseau", "2butt")]
+		[InlineData("1butt", "2hogshead")]
+		[InlineData("1hogshead", "50gallon")]
+		[InlineData("1barrel", "4firkin")]
+		[InlineData("1firkin", "8gallon")]
+		[InlineData("1gallon", "4quart")]
+		[InlineData("1quart", "2pint")]
+		[InlineData("1pint", "2half")]
+		[InlineData("1half", "2gill")]
+		[InlineData("1gill", "2huit")]
+		[InlineData("1huit", "2fluid_once")]
+		public void GameVolumeRelationsTest(
+			string first, string second)
+		{
+			Quantity a = Phys.QuantityParse(
+				first, UnitSystems.Game);
+
+			Quantity b = Phys.QuantityParse(
+				second, UnitSystems.Game);
+
+			Assert.Equal(a.dimension, b.dimension);
+			Assert.Equal(a.kind, b.kind);
+
+			Assert.Equal(
+				a.val * a.koef,
+				b.val * b.koef,
+				12);
+		}
+		
+		[Theory]
+		[InlineData("1gallon2quart", 0.006)]
+		[InlineData("1pint1half", 0.00075)]
+		[InlineData("1barrel1firkin", 0.16)]
+		[InlineData("1toise^3 2boisseau", 9.6)]
+		[InlineData("1hogshead2gallon", 0.208)]
+		[InlineData("-1gallon2quart", -0.006)]
+		[InlineData("1gallon-2quart", 0.002)]
+		[InlineData("1huit1fluid_once", 0.00009375)]
+		public void GameMixedVolumeParseTest(
+			string input, double expected)
+		{
+			Quantity q = Phys.QuantityParse(
+				input, UnitSystems.Game);
+
+			Assert.Equal(expected, q.val * q.koef, 12);
+			Assert.Equal(Quantity.M3, q.dimension);
+		}
+		
+		[Theory]
+		[InlineData("8m^3", "1 toise^3")]
+		[InlineData("1m^3", "1 boisseau 1 hogshead")]
+		[InlineData("0.6m^3", "1 butt 1 hogshead")]
+		[InlineData("0.006m^3", "1 gallon 2 quart")]
+		[InlineData("0.00075m^3", "1 pint 1 half")]
+		[InlineData("0.000125m^3", "1 gill")]
+		[InlineData("-0.006m^3", "-1 gallon 2 quart")]
+		[InlineData("0m^3", "0 fluid_grain")]
+		[InlineData("4m^2", "1 toise^2")]
+		[InlineData("5m^2", "1 toise^2 9 pied^2")]
+		[InlineData("36m^2", "1 perche^2")]
+		[InlineData("0m^2", "0 point^2")]
+		public void GameAreaVolumeFormattingTest(
+			string input, string expected)
+		{
+			Quantity q = Phys.QuantityParse(input);
+
+			Assert.Equal(
+				expected,
+				q.ToMixedString(UnitSystems.Game));
+		}
+		
+		[Theory]
+		[InlineData("1.234567m^2")]
+		[InlineData("0.000001m^2")]
+		[InlineData("-5.25m^2")]
+		[InlineData("0m^2")]
+		[InlineData("1.234567m^3")]
+		[InlineData("0.000001m^3")]
+		[InlineData("-8.123456m^3")]
+		[InlineData("0m^3")]
+		public void GameAreaVolumeRoundTripTest(
+			string input)
+		{
+			Quantity original = Phys.QuantityParse(input);
+
+			string formatted =
+				original.ToMixedString(UnitSystems.Game);
+
+			Quantity restored = Phys.QuantityParse(
+				formatted, UnitSystems.Game);
+
+			double expected = original.val * original.koef;
+			double actual = restored.val * restored.koef;
+
+			double tolerance = Math.Abs(expected) * 1e-12;
+
+			Assert.InRange(
+				actual,
+				expected - tolerance,
+				expected + tolerance);
+
+			Assert.Equal(original.dimension, restored.dimension);
+			Assert.Equal(original.kind, restored.kind);
+
+			Assert.Equal(
+				formatted,
+				restored.ToMixedString(UnitSystems.Game));
+		}
     }
 }
